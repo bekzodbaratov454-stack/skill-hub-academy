@@ -17,8 +17,18 @@ export class User {
   @Prop({ trim: true })
   phone?: string;
 
-  @Prop({ enum: ['user', 'admin'], default: 'user' })
+  @Prop({ enum: ['user', 'admin' , 'teacher'], default: 'user' })
   role: string;
+
+  @Prop({ default: false })
+  is_active: boolean;
+
+  @Prop({ default: null })
+  activation_token: string;
+
+
+  @Prop({ default: null })
+  telegram_id: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

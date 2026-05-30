@@ -7,6 +7,9 @@ import { JwtService } from '@nestjs/jwt';
 import { User, UserDocument } from "../models/user.schema";
 import { RegisterAuthDto } from "../dto/auth.register";
 import { LoginDto } from "../dto/auth.log-in";
+import { v4 as uuidv4 } from 'uuid';
+import { MailService } from 'src/mail/mail.service';
+
 
 
 
@@ -16,6 +19,7 @@ export class AuthService {
         @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
+        private readonly mailService: MailService,
     ) {}
 
 
@@ -28,12 +32,23 @@ export class AuthService {
 
         const hashedPassword = await bcrypt.hash(body.password, 10);
 
+        const activationToken = uuidv4();
+
+
         const user = await this.userModel.create({
             name: body.name,
             email: body.email,
             password: hashedPassword,
             phone: body.phone,
+            activation_token: activationToken,
         }) as UserDocument;
+
+        try {
+        await this.mailService.sendActivationEmail(user.email, activationToken);
+        } catch (mailError) {
+        console.error('Mail yuborishda xato:', mailError);
+        }
+
 
         const token = await this.generateToken(user._id.toString() , user.role);
 
@@ -58,6 +73,10 @@ export class AuthService {
             throw new NotFoundException("User topilmadi!")
         }
 
+        if (!user.is_active) {
+            throw new UnauthorizedException("Email hali tasdiqlanmagan. Emailingizni tekshiring.");
+        }
+
         const isMatch = await bcrypt.compare(body.password , user.password);
         if(!isMatch) {
             throw new UnauthorizedException("Parol noto'g'ri");
@@ -76,6 +95,24 @@ export class AuthService {
             ...token
         }
     }
+
+
+
+      async activateAccount(token: string) {
+        const user = await this.userModel.findOne({ activation_token: token });
+
+        if (!user) {
+            throw new NotFoundException("Token yaroqsiz yoki muddati o'tgan");
+        }
+
+        await this.userModel.findByIdAndUpdate(user._id, {
+        is_active: true,
+        activation_token: null,
+        });
+
+        return { success: true, message: "Email tasdiqlandi! Endi login qilishingiz mumkin." };
+        }
+
 
 
 

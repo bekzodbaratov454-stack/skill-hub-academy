@@ -7,6 +7,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { MailModule } from "src/mail/mail.module";
 
 
 @Module({
@@ -21,10 +22,11 @@ import { RolesGuard } from '../../common/guards/roles.guard';
                 },
             }),
         }),
+        MailModule,
     ],
     controllers : [AuthController],
     providers : [AuthService , ConfigService , JwtAuthGuard , RolesGuard],
-    exports: [AuthService , JwtAuthGuard , RolesGuard],
+    exports: [AuthService , JwtAuthGuard , RolesGuard , JwtModule],
 })
 
 export class AuthModule {}

@@ -1,0 +1,20 @@
+; GET    /courses          → hammaga ochiq (published kurslar)
+; GET    /courses/admin    → faqat admin (barcha kurslar)
+; GET    /courses/my       → faqat teacher (o'z kurslari)
+; GET    /courses/:id      → hammaga ochiq
+; POST   /courses          → faqat teacher (yaratish)
+; PATCH  /courses/:id      → faqat o'sha teacher (tahrirlash)
+; DELETE /courses/:id      → teacher (o'zini) yoki admin (hammasini)
+
+
+
+
+
+
+; GET    /users          → admin — barcha userlar ro'yxati
+; GET    /users/:id      → admin — bitta user
+; DELETE /users/:id      → admin — userni o'chirish
+; PATCH  /users/:id/role → admin — rolni o'zgartirish
+
+
+pnpm run start:dev
